@@ -629,35 +629,61 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 11. Draggable Stickers (works for built-in, scattered & newly spawned stickers)
+  // 11. Hold & Drag Stickers (Mouse + Touch — uses CSS `translate` so GSAP scroll never resets position!)
   function makeDraggable(el) {
     let dragging = false;
+    let moved = false;
     let startX = 0, startY = 0, originX = 0, originY = 0;
 
+    el.setAttribute("data-lenis-prevent", "");
+    el.style.touchAction = "none";
+    el.style.userSelect = "none";
+
+    // Prevent native ghost-image dragging on browsers
+    el.addEventListener("dragstart", (e) => e.preventDefault());
+
     el.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
       dragging = true;
-      el.setPointerCapture(e.pointerId);
+      moved = false;
+      el.setPointerCapture?.(e.pointerId);
       startX = e.clientX;
       startY = e.clientY;
       originX = parseFloat(el.dataset.tx || "0");
       originY = parseFloat(el.dataset.ty || "0");
-      el.style.zIndex = "65";
+      el.classList.add("is-dragging");
+      el.style.zIndex = "95";
+      e.stopPropagation();
+      if (navigator.vibrate) navigator.vibrate(10);
     });
 
     el.addEventListener("pointermove", (e) => {
       if (!dragging) return;
-      const nx = originX + (e.clientX - startX);
-      const ny = originY + (e.clientY - startY);
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      const nx = originX + dx;
+      const ny = originY + dy;
       el.dataset.tx = String(nx);
       el.dataset.ty = String(ny);
-      const rot = getComputedStyle(el).getPropertyValue("--rot") || "0deg";
-      el.style.transform = `translate(${nx}px, ${ny}px) rotate(${rot})`;
+      // Individual CSS `translate` keeps drag offset 100% separate from GSAP `transform` (rotate/scale)!
+      el.style.translate = `${nx}px ${ny}px`;
+      e.stopPropagation();
     });
 
-    el.addEventListener("pointerup", () => {
+    const endDrag = () => {
+      if (!dragging) return;
       dragging = false;
+      el.dataset.justDragged = moved ? "1" : "0";
+      el.classList.remove("is-dragging");
       el.style.zIndex = "";
-    });
+      if (moved) {
+        setTimeout(() => { el.dataset.justDragged = "0"; }, 80);
+      }
+    };
+
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
   }
   document.querySelectorAll(".draggable").forEach(makeDraggable);
 
@@ -756,10 +782,11 @@ document.addEventListener("DOMContentLoaded", () => {
       el.title = "Drag me or scroll!";
       el.innerHTML = `<img src="${item.src}" alt="2026 meme sticker" />`;
 
-      // Playful click bounce
+      // Playful click bounce (ignored right after dragging to the side)
       el.addEventListener("click", () => {
+        if (el.dataset.justDragged === "1") return;
         if (hasGSAP) {
-          gsap.fromTo(el, { scale: 1.28 }, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.4)" });
+          gsap.fromTo(el, { scale: 1.24 }, { scale: 1, duration: 0.42, ease: "elastic.out(1, 0.4)" });
         }
       });
 

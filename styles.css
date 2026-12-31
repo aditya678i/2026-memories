@@ -203,8 +203,10 @@ body {
   pointer-events: auto;
   cursor: grab;
   user-select: none;
+  touch-action: none;
+  -webkit-user-select: none;
   filter: drop-shadow(2px 4px 0 rgba(37, 41, 50, 0.18));
-  transition: transform 0.15s ease;
+  transition: filter 0.16s ease;
 }
 
 .spawned-sticker.real-spawned {
@@ -221,11 +223,12 @@ body {
   object-fit: contain;
   border-radius: 14px;
   pointer-events: none;
+  -webkit-user-drag: none;
   filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(3px 5px 0 rgba(37, 41, 50, 0.22));
 }
 
 .spawned-sticker:hover {
-  transform: scale(1.22) rotate(0deg) !important;
+  filter: drop-shadow(4px 8px 0 rgba(37, 41, 50, 0.26));
 }
 
 /* Scattered Page Stickers Layer */
@@ -234,7 +237,7 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 18;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .real-sticker {
@@ -242,15 +245,27 @@ body {
   pointer-events: auto;
   cursor: grab;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
   border-radius: 14px;
   transform-origin: center center;
-  will-change: transform, opacity;
-  transition: box-shadow 0.2s ease;
+  will-change: transform, translate, opacity;
+  transition: filter 0.16s ease;
 }
 
-.real-sticker:active {
-  cursor: grabbing;
-  z-index: 65;
+.real-sticker:active,
+.real-sticker.is-dragging,
+.draggable.is-dragging,
+.spawned-sticker.is-dragging {
+  cursor: grabbing !important;
+  z-index: 95 !important;
+  filter: drop-shadow(0 14px 20px rgba(37, 41, 50, 0.35)) !important;
+}
+
+.real-sticker.is-dragging img,
+.spawned-sticker.is-dragging img {
+  transform: scale(1.12);
+  transition: transform 0.12s ease;
 }
 
 .real-sticker img {
@@ -259,6 +274,7 @@ body {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+  -webkit-user-drag: none;
   border-radius: 12px;
   filter:
     drop-shadow(0 0 2px #fff)
@@ -2328,14 +2344,75 @@ body {
 
 @media (max-width: 820px) {
   .shourya-grid { grid-template-columns: 1fr; }
-  .notebook-spine { width: 30px; background-size: 30px 76px, 100% 100%; }
-  .top-bar { left: 42px; right: 12px; }
+  .notebook-spine { width: 26px; background-size: 26px 74px, 100% 100%; }
+  .top-bar { left: 34px; right: 10px; top: 10px; gap: 8px; }
+  .brand-tag, .scroll-progress-wrap { padding: 5px 11px; gap: 7px; }
+  .brand-text { font-size: 1.2rem; }
   .hindi-pill, .progress-label, .chapter-nav { display: none; }
-  .progress-track { width: 68px; }
-  .scrapbook-page { padding: 0 18px 130px 44px; }
-  .hero-card { padding: 40px 22px 30px; }
-  .scrap-grid, .scrap-grid.layout-right { grid-template-columns: 1fr; gap: 36px; }
+  .progress-track { width: 58px; height: 8px; }
+  .progress-pct { font-size: 0.78rem; }
+  .scrapbook-page { padding: 0 14px 128px 34px; overflow-x: clip; }
+  .hero-section { min-height: 92vh; padding-top: 78px; }
+  .hero-card { padding: 36px 18px 26px; box-shadow: 6px 8px 0 rgba(37, 41, 50, 0.9); }
+  .hero-sub { font-size: 1rem; }
+  .hero-actions { gap: 8px; }
+  .sketch-btn { font-size: 0.96rem; padding: 8px 14px; }
+  .sticker { width: 64px; height: 64px; }
+  .sticker-camera { width: 82px; height: 66px; }
+  .sticker-cassette { width: 92px; height: 62px; }
+  .real-sticker { width: 58px !important; height: 58px !important; }
+  .spawned-sticker.real-spawned { width: 68px; height: 68px; }
+  .memory-section,
+  .photo-wall-section,
+  .videos-section,
+  .stats-section,
+  .capsule-section,
+  .sticker-album-section { padding: 62px 0 42px; }
+  .scrap-grid, .scrap-grid.layout-right { grid-template-columns: 1fr; gap: 28px; }
   .chapter-header.align-right { text-align: left; }
+  .chapter-title { font-size: clamp(2.1rem, 8.5vw, 3rem); }
+  .polaroid { padding: 12px 12px 22px; }
+  .polaroid-caption { font-size: 1.45rem; }
+  .wall-controls { padding: 12px; gap: 10px; }
+  .filter-tabs, .layout-actions, .view-toggle { justify-content: center; width: 100%; }
+  .photo-wall.view-scattered { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .wall-card { padding: 8px 8px 34px; }
+  .wall-caption { font-size: 1.15rem; padding-right: 36px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .stat-card { padding: 18px 10px 14px; }
+  .stat-num { font-size: 2.5rem; }
+  .vibe-meter-card { padding: 26px 16px 18px; }
+  .vibe-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .bucket-form { flex-direction: column; }
+  .envelope { width: 100%; max-width: 340px; height: 235px; }
+  .env-flap { height: 118px; }
+  .env-letter { height: 205px; padding: 14px; }
+  .envelope.is-open .env-letter { transform: translateY(-52px) scale(1); }
+  .env-letter h4 { font-size: 1.45rem; }
+  .env-letter p { font-size: 0.86rem; }
+  .sticker-album-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 10px; padding: 14px; }
   .timeline-svg { display: none; }
-  .doodle-toolbar { overflow-x: auto; justify-content: flex-start; }
+  .doodle-toolbar {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 6px 10px;
+    gap: 5px;
+    overflow-x: auto;
+    justify-content: flex-start;
+    max-width: calc(100% - 14px);
+    -webkit-overflow-scrolling: touch;
+  }
+  .tool-btn { font-size: 0.84rem; padding: 4px 8px; }
+  .color-dot { width: 19px; height: 19px; }
+  .lightbox-card { padding: 14px 14px 18px; }
+  .lb-info { flex-direction: column; gap: 2px; }
+  .lb-info h3 { font-size: 1.55rem; }
+}
+
+@media (max-width: 420px) {
+  .brand-text { font-size: 1.05rem; }
+  .progress-track { width: 42px; }
+  .hero-actions { flex-direction: column; width: 100%; }
+  .hero-actions .sketch-btn { width: 100%; justify-content: center; }
+  .photo-wall.view-scattered,
+  .photo-wall.view-grid { grid-template-columns: 1fr; }
 }
