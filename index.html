@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Memories — Chaudhary Fan Ki Diary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle SVG paper grain filter -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <filter id="paper-noise">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="0.045" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Live Doodle Drawing Overlay Canvas -->
+  <canvas id="doodle-canvas" aria-label="Interactive notebook doodle canvas"></canvas>
+
+  <!-- Spawned Sticker Layer -->
+  <div id="sticker-layer" class="sticker-layer" aria-hidden="true"></div>
+
+  <!-- Paper Grain Overlay -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Custom Paper-Craft Cursor -->
+  <div id="paper-cursor" class="paper-cursor" aria-hidden="true">
+    <svg viewBox="0 0 40 40" class="cursor-svg">
+      <!-- Folded paper pointer / origami arrow -->
+      <path d="M5 4 L34 17 L20 21 L15 35 Z" fill="#fffdf8" stroke="#252932" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M5 4 L20 21" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round"/>
+      <path d="M20 21 L34 17 L22 25 Z" fill="#ffe066" stroke="#252932" stroke-width="1.6" stroke-linejoin="round" opacity="0.85"/>
+    </svg>
+    <span class="cursor-label" id="cursor-label"></span>
+  </div>
+  <div id="cursor-trail" class="cursor-trail" aria-hidden="true"></div>
+
+  <!-- Notebook Spiral Holes & Margin Rail -->
+  <div class="notebook-spine" aria-hidden="true"></div>
+
+  <!-- Right-side Chapter Jump Tabs -->
+  <nav class="chapter-nav" aria-label="Jump to section">
+    <a href="#top" class="nav-tab active" data-section="top" title="Cover"><span>✦</span><label>Cover</label></a>
+    <a href="#chapter-1" class="nav-tab" data-section="chapter-1" title="Priyansh"><span>01</span><label>Priyansh</label></a>
+    <a href="#chapter-2" class="nav-tab" data-section="chapter-2" title="Shourya"><span>02</span><label>Shourya</label></a>
+    <a href="#chapter-3" class="nav-tab" data-section="chapter-3" title="Aditya"><span>03</span><label>Aditya</label></a>
+    <a href="#photo-wall" class="nav-tab" data-section="photo-wall" title="Snapshots"><span>🖼</span><label>Photos</label></a>
+    <a href="#videos" class="nav-tab" data-section="videos" title="Videos"><span>▶</span><label>Videos</label></a>
+    <a href="#stats" class="nav-tab" data-section="stats" title="2026 Stats"><span>★</span><label>Stats</label></a>
+    <a href="#time-capsule" class="nav-tab" data-section="time-capsule" title="Time Capsule"><span>✉</span><label>2027</label></a>
+    <a href="#sticker-board" class="nav-tab" data-section="sticker-board" title="Stickers"><span>☻</span><label>Stickers</label></a>
+    <a href="#add-more" class="nav-tab" data-section="add-more" title="Add Photo"><span>＋</span><label>Add</label></a>
+  </nav>
+
+  <!-- Top Scroll Progress Tape Bar -->
+  <header class="top-bar">
+    <div class="brand-tag">
+      <span class="dot-pin"></span>
+      <span class="brand-text">2026 Memories</span>
+      <span class="hindi-pill">Chaudhary Fan Ki Diary</span>
+    </div>
+    <div class="scroll-progress-wrap">
+      <span class="progress-label">SCROLL</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+  </header>
+
+  <main id="smooth-wrapper" class="scrapbook-page">
+    <!-- Randomly Scattered User GIF/WebP/PNG Stickers Layer -->
+    <div id="page-stickers" class="page-stickers" aria-label="Scattered meme stickers"></div>
+
+    <!-- Continuous Vertical Hand-Drawn Timeline Path -->
+    <svg class="timeline-svg" viewBox="0 0 120 7600" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        id="timeline-path"
+        d="M60,0 C110,300 10,650 60,1000 C115,1350 15,1720 60,2100 C105,2480 18,2880 60,3280 C102,3680 15,4080 60,4480 C105,4880 18,5280 60,5680 C102,6080 20,6480 60,6880 C88,7180 35,7420 60,7600"
+        fill="none"
+        stroke="#2f3542"
+        stroke-width="3"
+        stroke-dasharray="10 10"
+        stroke-linecap="round"
+        opacity="0.38"
+      />
+    </svg>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section" id="top">
+      <div class="hero-stickers">
+        <!-- Draggable Star Sticker -->
+        <div class="sticker draggable sticker-star hero-float" data-speed="0.22" data-rot="-12" style="top: 9%; left: 6%; --rot: -12deg;" title="Drag me!">
+          <svg viewBox="0 0 100 100">
+            <path d="M50 6 L61 36 L94 38 L68 58 L77 90 L50 71 L23 90 L32 58 L6 38 L39 36 Z" fill="#ffd93d" stroke="#222" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="40" cy="48" r="3.5" fill="#222"/>
+            <circle cx="60" cy="48" r="3.5" fill="#222"/>
+            <path d="M43 58 Q50 65 57 58" fill="none" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Draggable Coffee Sticker -->
+        <div class="sticker draggable sticker-coffee hero-float" data-speed="0.32" data-rot="10" style="top: 15%; right: 9%; --rot: 10deg;" title="Drag me!">
+          <svg viewBox="0 0 110 110">
+            <path d="M22 40 H78 L72 86 Q71 95 62 95 H38 Q29 95 28 86 Z" fill="#fffaf0" stroke="#222" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M76 50 Q94 50 92 66 Q90 78 74 78" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+            <path d="M36 28 Q32 20 38 14" fill="none" stroke="#e17055" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M52 26 Q48 16 54 10" fill="none" stroke="#e17055" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M68 28 Q64 20 70 14" fill="none" stroke="#e17055" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M32 62 H70" stroke="#b07d62" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+        </div>
+
+        <!-- Sparkle Stamp -->
+        <div class="tape-stamp hero-float" data-speed="0.14" style="bottom: 18%; left: 8%; --rot: -8deg;">
+          <span>★ SCROLL UP &amp; DOWN ★</span>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="washi-tape tape-yellow tape-top-left"></div>
+        <div class="washi-tape tape-pink tape-top-right"></div>
+
+        <p class="hero-kicker">
+          <span class="highlight-mark">interactive hand-drawn scrapbook</span>
+        </p>
+
+        <h1 class="hero-title">
+          <span class="title-year">2026</span>
+          <span class="title-main">Memories</span>
+        </h1>
+
+        <svg class="hero-underline" viewBox="0 0 420 34" aria-hidden="true">
+          <path
+            class="draw-stroke"
+            d="M8 22 C85 8, 175 28, 265 14 C325 6, 375 20, 412 12"
+            fill="none"
+            stroke="#ff6b6b"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+          <path
+            class="draw-stroke"
+            d="M32 29 C140 20, 260 32, 388 22"
+            fill="none"
+            stroke="#2f3542"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            opacity="0.55"
+          />
+        </svg>
+
+        <p class="hero-sub">
+          Scroll down to watch photos &amp; doodles fly onto the page — scroll back up and they tuck away smoothly!<br />
+          <span class="hindi-sub">नीचे जाओ तो फ़ोटोज़ आएँगी, ऊपर जाओ तो वापस चली जाएँगी ✦</span>
+        </p>
+
+        <div class="hero-actions">
+          <a href="#chapter-1" class="sketch-btn primary">Start Scrolling ↓</a>
+          <a href="#photo-wall" class="sketch-btn mint">Open Photo Wall 🖼</a>
+          <button type="button" class="sketch-btn secondary" id="toggle-doodle-hero">✎ Pencil</button>
+        </div>
+
+        <div class="hero-hint">
+          <span>Try:</span> Click <strong>↻ Flip</strong> on photos • Click any image to <strong>Zoom &amp; Filter</strong> • <strong>Stamp</strong> stickers from bottom bar
+        </div>
+      </div>
+
+      <div class="scroll-cue">
+        <span>scroll down</span>
+        <svg viewBox="0 0 40 50" aria-hidden="true">
+          <path d="M20 4 V42 M10 32 L20 44 L30 32" fill="none" stroke="#2f3542" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- CHAPTER 1: THREE FRIENDS INTRO + PRIYANSH -->
+    <section class="memory-section" id="chapter-1">
+      <div class="chapter-header friends-intro reveal-fade">
+        <span class="chapter-badge tape-blue">01 • THE SQUAD</span>
+        <h2 class="chapter-title">
+          Three friends name <span class="highlighter hl-yellow">Priyansh, Aditya and Shourya</span>
+        </h2>
+        <p class="chapter-note">One chaotic notebook, endless memes, and all the best memories of 2026 together.</p>
+      </div>
+
+      <div class="scrap-grid layout-left">
+        <!-- Flip-capable Polaroid: PRIYANSH -->
+        <div class="polaroid-wrap tilt-left reveal-polaroid" data-dir="left" data-tilt="-3.2">
+          <div class="washi-tape tape-mint tape-center"></div>
+          <div class="polaroid-3d">
+            <div class="polaroid-flipper">
+              <figure class="polaroid polaroid-front" data-photo-id="priyansh">
+                <div class="polaroid-frame drop-zone portrait-frame">
+                  <img src="assets/friends/priyansh-1.jpg" alt="Priyansh" class="memory-img zoomable" data-title="Priyansh" data-date="Designer &amp; Gooner" data-fallback="1" />
+                  <label class="swap-photo-btn" title="Replace this photo">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+                  <button type="button" class="flip-btn" title="Flip for secret note">↻ Flip</button>
+                </div>
+                <figcaption class="polaroid-caption" contenteditable="true" spellcheck="false">
+                  Priyansh
+                  <span class="caption-date">His name is Priyansh. He is designer and gooner.</span>
+                </figcaption>
+                <button type="button" class="heart-pin" aria-label="Like memory">♡ <span>99</span></button>
+              </figure>
+              <div class="polaroid polaroid-back">
+                <span class="back-label">Member #01 • Priyansh</span>
+                <p class="back-note" contenteditable="true" spellcheck="false">
+                  His name is Priyansh. He is designer and gooner. Certified sticker supplier &amp; hoodie legend! 😎🎨
+                </p>
+                <button type="button" class="flip-btn back-flip">↺ Front</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-column">
+          <div class="sticky-note sticky-yellow tilt-right reveal-pop" data-dir="right">
+            <div class="pin-tack"></div>
+            <h3>Priyansh</h3>
+            <p class="sticky-body" contenteditable="true" spellcheck="false">
+              His name is Priyansh. He is designer and gooner.
+            </p>
+            <p class="doodle-signature">— squad file #01 ✦</p>
+          </div>
+
+          <svg class="curved-arrow reveal-draw" viewBox="0 0 180 90" aria-hidden="true">
+            <path d="M165 10 C110 20, 60 35, 18 72" fill="none" stroke="#2f3542" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6"/>
+            <path d="M16 54 L16 74 L36 72" fill="none" stroke="#2f3542" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <div class="sticker draggable sticker-camera reveal-sticker" style="--rot: 7deg;" title="Drag me!">
+            <svg viewBox="0 0 120 96">
+              <rect x="10" y="24" width="100" height="62" rx="12" fill="#ffadad" stroke="#222" stroke-width="4"/>
+              <path d="M38 24 L46 10 H74 L82 24 Z" fill="#ffd6a5" stroke="#222" stroke-width="4" stroke-linejoin="round"/>
+              <circle cx="60" cy="55" r="20" fill="#fffaf0" stroke="#222" stroke-width="4"/>
+              <circle cx="60" cy="55" r="11" fill="#4ecdc4" stroke="#222" stroke-width="3.5"/>
+              <circle cx="55" cy="50" r="3" fill="#fff"/>
+              <circle cx="92" cy="39" r="5" fill="#ffd93d" stroke="#222" stroke-width="2.5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: SHOURYA (4 IMAGES: 2nd, 3rd, 4th, 5th) -->
+    <section class="memory-section" id="chapter-2">
+      <div class="chapter-header wall-header reveal-fade">
+        <span class="chapter-badge tape-pink">02 • MEMBER #02</span>
+        <h2 class="chapter-title">
+          <span class="highlighter hl-pink">Shourya</span>
+        </h2>
+        <p class="chapter-note">It's a big belly fat boy and Chaudhary fan.</p>
+      </div>
+
+      <div class="shourya-grid">
+        <figure class="polaroid tilt-left reveal-polaroid" data-dir="left" data-tilt="-3.2">
+          <div class="washi-tape tape-yellow tape-center mini-tape"></div>
+          <div class="polaroid-frame drop-zone portrait-frame">
+            <img src="assets/friends/shourya-1.jpg" alt="Shourya photo 1" class="memory-img zoomable" data-title="Shourya #1" data-date="Big belly fat boy &amp; Chaudhary fan" data-fallback="2" />
+            <label class="swap-photo-btn">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+          </div>
+          <figcaption class="polaroid-caption" contenteditable="true" spellcheck="false">
+            Shourya #1
+            <span class="caption-date">Big belly fat boy &amp; Chaudhary fan</span>
+          </figcaption>
+          <button type="button" class="heart-pin mini-heart">♡ <span>42</span></button>
+        </figure>
+
+        <figure class="polaroid tilt-right reveal-polaroid" data-dir="right" data-tilt="2.8">
+          <div class="washi-tape tape-mint tape-center mini-tape"></div>
+          <div class="polaroid-frame drop-zone portrait-frame">
+            <img src="assets/friends/shourya-2.jpg" alt="Shourya photo 2" class="memory-img zoomable" data-title="Shourya #2" data-date="Big belly fat boy &amp; Chaudhary fan" data-fallback="2" />
+            <label class="swap-photo-btn">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+          </div>
+          <figcaption class="polaroid-caption" contenteditable="true" spellcheck="false">
+            Shourya #2
+            <span class="caption-date">Big belly fat boy &amp; Chaudhary fan</span>
+          </figcaption>
+          <button type="button" class="heart-pin mini-heart">♡ <span>38</span></button>
+        </figure>
+
+        <figure class="polaroid tilt-left-sm reveal-polaroid" data-dir="left" data-tilt="-2.2">
+          <div class="washi-tape tape-pink tape-center mini-tape"></div>
+          <div class="polaroid-frame drop-zone portrait-frame">
+            <img src="assets/friends/shourya-3.jpg" alt="Shourya photo 3" class="memory-img zoomable" data-title="Shourya #3" data-date="Golden hour mode" data-fallback="2" />
+            <label class="swap-photo-btn">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+          </div>
+          <figcaption class="polaroid-caption" contenteditable="true" spellcheck="false">
+            Shourya #3
+            <span class="caption-date">Big belly fat boy &amp; Chaudhary fan</span>
+          </figcaption>
+          <button type="button" class="heart-pin mini-heart">♡ <span>51</span></button>
+        </figure>
+
+        <figure class="polaroid tilt-right-sm reveal-polaroid" data-dir="right" data-tilt="3">
+          <div class="washi-tape tape-blue tape-center mini-tape"></div>
+          <div class="polaroid-frame drop-zone portrait-frame">
+            <img src="assets/friends/shourya-4.jpg" alt="Shourya photo 4" class="memory-img zoomable" data-title="Shourya #4" data-date="Red tree night vibe" data-fallback="2" />
+            <label class="swap-photo-btn">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+          </div>
+          <figcaption class="polaroid-caption" contenteditable="true" spellcheck="false">
+            Shourya #4
+            <span class="caption-date">Big belly fat boy &amp; Chaudhary fan</span>
+          </figcaption>
+          <button type="button" class="heart-pin mini-heart">♡ <span>67</span></button>
+        </figure>
+      </div>
+    </section>
+
+    <!-- FULL-WIDTH NOTEBOOK PAPER STRIP -->
+    <section class="banner-strip reveal-fade">
+      <div class="torn-paper-strip">
+        <div class="strip-inner">
+          <span class="strip-doodle">✦</span>
+          <p class="strip-text">
+            <strong>Three Friends • 2026:</strong> Priyansh • Aditya • Shourya — Endless Bakchodi, Stickers &amp; Memories
+          </p>
+          <span class="strip-doodle">✦</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: ADITYA (PLACEHOLDER FOR USER PHOTO) -->
+    <section class="memory-section" id="chapter-3">
+      <div class="chapter-header align-right reveal-fade">
+        <span class="chapter-badge tape-mint">03 • MEMBER #03</span>
+        <h2 class="chapter-title">
+          <span class="highlighter hl-mint">Aditya</span>
+        </h2>
+        <p class="chapter-note">The creator of this 2026 Memories notebook — Chaudhary Fan Ki Diary!</p>
+      </div>
+
+      <div class="scrap-grid layout-right">
+        <div class="side-column">
+          <div class="sticky-note sticky-blue tilt-left reveal-pop" data-dir="left">
+            <div class="pin-tack pin-red"></div>
+            <h3>Aditya</h3>
+            <p class="sticky-body" contenteditable="true" spellcheck="false">
+              Chaudhary Fan Ki Diary — the legend behind this 2026 Memories notebook! ✨
+            </p>
+            <div class="doodle-stars">★ ★ ★</div>
+          </div>
+
+          <div class="sticker draggable sticker-spark reveal-sticker" style="--rot: -6deg;" title="Drag me!">
+            <svg viewBox="0 0 90 100">
+              <path d="M52 6 L16 54 H44 L36 94 L76 42 H48 Z" fill="#ffe066" stroke="#222" stroke-width="4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="polaroid-wrap tilt-right-sm reveal-polaroid" data-dir="right" data-tilt="2.2">
+          <div class="washi-tape tape-yellow tape-top-right"></div>
+          <div class="polaroid-3d">
+            <div class="polaroid-flipper">
+              <figure class="polaroid polaroid-front" data-photo-id="aditya">
+                <div class="polaroid-frame drop-zone placeholder-slot">
+                  <img src="assets/friends/aditya-1.jpg" alt="Aditya" class="memory-img zoomable" data-title="Aditya" data-date="Chaudhary Fan Ki Diary" data-fallback="aditya" />
+                  <label class="swap-photo-btn" title="Replace Aditya's photo">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+                  <button type="button" class="flip-btn" title="Flip for secret note">↻ Flip</button>
+                </div>
+                <figcaption class="polaroid-caption" contenteditable="true" spellcheck="false">
+                  Aditya
+                  <span class="caption-date">Chaudhary Fan Ki Diary ✦</span>
+                </figcaption>
+                <button type="button" class="heart-pin" aria-label="Like memory">♡ <span>100</span></button>
+              </figure>
+              <div class="polaroid polaroid-back">
+                <span class="back-label">Member #03 • Aditya</span>
+                <p class="back-note" contenteditable="true" spellcheck="false">
+                  The creator of this 2026 Memories notebook! Photo slot locked and waiting. ✨📸
+                </p>
+                <button type="button" class="flip-btn back-flip">↺ Front</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: 2026 SNAPSHOTS GALLERY (REMAINING 3 PHOTOS ONLY — NO DUPLICATES) -->
+    <section class="photo-wall-section" id="photo-wall">
+      <div class="chapter-header wall-header reveal-fade">
+        <span class="chapter-badge tape-pink">04 • PHOTO WALL</span>
+        <h2 class="chapter-title">
+          2026 <span class="highlighter hl-yellow">Snapshots</span> Gallery
+        </h2>
+        <p class="chapter-note">Extra candid moments (Priyansh &amp; Shourya's main cards stay above). More photos can be added anytime!</p>
+      </div>
+
+      <!-- Gallery Interactive Controls -->
+      <div class="wall-controls reveal-fade">
+        <div class="filter-tabs" role="tablist" aria-label="Filter photos by category">
+          <button type="button" class="pill-btn active" data-filter="all">All (4)</button>
+          <button type="button" class="pill-btn" data-filter="night">Night</button>
+          <button type="button" class="pill-btn" data-filter="candid">Candid</button>
+        </div>
+
+        <div class="layout-actions">
+          <div class="view-toggle" role="group" aria-label="Gallery layout">
+            <button type="button" class="pill-btn small active" data-view="scattered">Scattered</button>
+            <button type="button" class="pill-btn small" data-view="grid">Grid</button>
+            <button type="button" class="pill-btn small" data-view="strip">Film Strip</button>
+          </div>
+          <button type="button" class="sketch-btn shuffle-btn" id="shuffle-wall">🔀 Shuffle</button>
+        </div>
+      </div>
+
+      <!-- Only the remaining 3 uploaded images (6th, 7th, 8th) -->
+      <div class="photo-wall view-scattered" id="wall-grid">
+        <figure class="wall-card reveal-wall" data-cat="candid night" style="--wtilt: -3deg;">
+          <span class="washi-tape tape-yellow tape-center mini-tape"></span>
+          <div class="polaroid-frame drop-zone portrait-frame">
+            <img src="assets/friends/snap-1.jpg" alt="Snapshot 1" class="memory-img zoomable" data-title="Snapshot #01" data-date="2026 Candid" data-fallback="5" />
+            <label class="swap-photo-btn">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+          </div>
+          <figcaption class="wall-caption" contenteditable="true" spellcheck="false">Snapshot #01 <span>2026</span></figcaption>
+          <button type="button" class="heart-pin mini-heart">♡ <span>19</span></button>
+        </figure>
+
+        <figure class="wall-card reveal-wall" data-cat="night candid" style="--wtilt: 2.8deg;">
+          <span class="washi-tape tape-blue tape-center mini-tape"></span>
+          <div class="polaroid-frame drop-zone portrait-frame">
+            <img src="assets/friends/snap-2.jpg" alt="Snapshot 2" class="memory-img zoomable" data-title="Snapshot #02" data-date="Night street walk" data-fallback="6" />
+            <label class="swap-photo-btn">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+          </div>
+          <figcaption class="wall-caption" contenteditable="true" spellcheck="false">Night walk pose <span>2026</span></figcaption>
+          <button type="button" class="heart-pin mini-heart">♡ <span>34</span></button>
+        </figure>
+
+        <figure class="wall-card reveal-wall" data-cat="night" style="--wtilt: -2.2deg;">
+          <span class="washi-tape tape-pink tape-center mini-tape"></span>
+          <div class="polaroid-frame drop-zone portrait-frame">
+            <img src="assets/friends/snap-3.jpg" alt="Snapshot 3" class="memory-img zoomable" data-title="Snapshot #03" data-date="Evening outdoor snap" data-fallback="7" />
+            <label class="swap-photo-btn">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+          </div>
+          <figcaption class="wall-caption" contenteditable="true" spellcheck="false">Evening outdoor snap <span>2026</span></figcaption>
+          <button type="button" class="heart-pin mini-heart">♡ <span>41</span></button>
+        </figure>
+
+        <figure class="wall-card reveal-wall" data-cat="candid" style="--wtilt: 2.4deg;">
+          <span class="washi-tape tape-mint tape-center mini-tape"></span>
+          <div class="polaroid-frame drop-zone portrait-frame">
+            <img src="assets/friends/snap-4.jpg" alt="Snapshot 4" class="memory-img zoomable" data-title="Snapshot #04" data-date="Flower filter candid" data-fallback="8" />
+            <label class="swap-photo-btn">📷 Swap<input type="file" accept="image/*" class="photo-input" /></label>
+          </div>
+          <figcaption class="wall-caption" contenteditable="true" spellcheck="false">Flower filter snap 🌸 <span>2026</span></figcaption>
+          <button type="button" class="heart-pin mini-heart">♡ <span>55</span></button>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 05: 2026 VIDEO MEMORIES (ALL 7 REAL VIDEOS, EXACT NATURAL ASPECT RATIOS) -->
+    <section class="videos-section" id="videos">
+      <div class="chapter-header wall-header reveal-fade">
+        <span class="chapter-badge tape-blue">05 • VIDEO REELS</span>
+        <h2 class="chapter-title">
+          2026 <span class="highlighter hl-mint">Video Memories</span>
+        </h2>
+        <p class="chapter-note">All 8 reels fitted to their exact frame width &amp; height — zero cropping, full original sound! Click play on any box.</p>
+      </div>
+
+      <div class="video-grid">
+        <!-- Video 1: 480x848 portrait -->
+        <div class="video-tv-card tilt-left reveal-pop" data-dir="left">
+          <div class="washi-tape tape-yellow tape-top-left"></div>
+          <div class="tv-screen exact-fit" style="aspect-ratio: 480 / 848;">
+            <video class="memory-video" src="assets/videos/video-1.mp4" controls playsinline preload="metadata"></video>
+          </div>
+          <div class="tv-meta" contenteditable="true" spellcheck="false">
+            <span class="tv-badge">01 • 01:59</span>
+            <strong>Exploring Haunted House</strong>
+          </div>
+        </div>
+
+        <!-- Video 2: 478x850 portrait -->
+        <div class="video-tv-card tilt-right reveal-pop" data-dir="right">
+          <div class="washi-tape tape-pink tape-top-right"></div>
+          <div class="tv-screen exact-fit" style="aspect-ratio: 478 / 850;">
+            <video class="memory-video" src="assets/videos/video-2.mp4" controls playsinline preload="metadata"></video>
+          </div>
+          <div class="tv-meta" contenteditable="true" spellcheck="false">
+            <span class="tv-badge">02 • 00:26</span>
+            <strong>One Shot by Dog</strong>
+          </div>
+        </div>
+
+        <!-- Video 3: 478x850 portrait -->
+        <div class="video-tv-card tilt-left-sm reveal-pop" data-dir="left">
+          <div class="washi-tape tape-mint tape-center mini-tape"></div>
+          <div class="tv-screen exact-fit" style="aspect-ratio: 478 / 850;">
+            <video class="memory-video" src="assets/videos/video-3.mp4" controls playsinline preload="metadata"></video>
+          </div>
+          <div class="tv-meta" contenteditable="true" spellcheck="false">
+            <span class="tv-badge">03 • 03:35</span>
+            <strong>Capturing Random Images</strong>
+          </div>
+        </div>
+
+        <!-- Video 4: 854x480 LANDSCAPE (widescreen!) -->
+        <div class="video-tv-card landscape tilt-right-sm reveal-pop" data-dir="right">
+          <div class="washi-tape tape-blue tape-center"></div>
+          <div class="tv-screen exact-fit" style="aspect-ratio: 854 / 480;">
+            <video class="memory-video" src="assets/videos/video-4.mp4" controls playsinline preload="metadata"></video>
+          </div>
+          <div class="tv-meta" contenteditable="true" spellcheck="false">
+            <span class="tv-badge">04 • 01:54</span>
+            <strong>Ride Bike</strong>
+          </div>
+        </div>
+
+        <!-- Video 5: 478x850 portrait -->
+        <div class="video-tv-card tilt-left reveal-pop" data-dir="left">
+          <div class="washi-tape tape-yellow tape-center mini-tape"></div>
+          <div class="tv-screen exact-fit" style="aspect-ratio: 478 / 850;">
+            <video class="memory-video" src="assets/videos/video-5.mp4" controls playsinline preload="metadata"></video>
+          </div>
+          <div class="tv-meta" contenteditable="true" spellcheck="false">
+            <span class="tv-badge">05 • 01:01</span>
+            <strong>Fun with Shourya — Part 1</strong>
+          </div>
+        </div>
+
+        <!-- Video 6: 478x850 portrait -->
+        <div class="video-tv-card tilt-right reveal-pop" data-dir="right">
+          <div class="washi-tape tape-pink tape-center mini-tape"></div>
+          <div class="tv-screen exact-fit" style="aspect-ratio: 478 / 850;">
+            <video class="memory-video" src="assets/videos/video-6.mp4" controls playsinline preload="metadata"></video>
+          </div>
+          <div class="tv-meta" contenteditable="true" spellcheck="false">
+            <span class="tv-badge">06 • 01:32</span>
+            <strong>Fun with Shourya — Part 2</strong>
+          </div>
+        </div>
+
+        <!-- Video 7: 540x960 portrait -->
+        <div class="video-tv-card tilt-left-sm reveal-pop" data-dir="left">
+          <div class="washi-tape tape-mint tape-top-left"></div>
+          <div class="tv-screen exact-fit" style="aspect-ratio: 540 / 960;">
+            <video class="memory-video" src="assets/videos/video-7.mp4" controls playsinline preload="metadata"></video>
+          </div>
+          <div class="tv-meta" contenteditable="true" spellcheck="false">
+            <span class="tv-badge">07 • 01:00</span>
+            <strong>Random Video Call</strong>
+          </div>
+        </div>
+
+        <!-- Video 8: Latest bonus clip -->
+        <div class="video-tv-card tilt-right reveal-pop" data-dir="right">
+          <div class="washi-tape tape-yellow tape-top-right"></div>
+          <div class="tv-screen exact-fit" style="aspect-ratio: 9 / 16;">
+            <video class="memory-video" src="assets/videos/video-8.mp4" controls playsinline preload="metadata"></video>
+          </div>
+          <div class="tv-meta" contenteditable="true" spellcheck="false">
+            <span class="tv-badge">08 • BONUS</span>
+            <strong>Bonus Clip</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="add-video-wrap reveal-fade">
+        <label class="sketch-btn primary">
+          + Add Another Video Box
+          <input type="file" accept="video/*" id="add-extra-video" />
+        </label>
+      </div>
+    </section>
+
+    <!-- SECTION 07: 2026 WRAPPED STATS & VIBE METER -->
+    <section class="stats-section" id="stats">
+      <div class="chapter-header wall-header reveal-fade">
+        <span class="chapter-badge tape-yellow">06 • 2026 IN NUMBERS</span>
+        <h2 class="chapter-title">
+          Year <span class="highlighter hl-pink">Wrapped</span> Notebook
+        </h2>
+        <p class="chapter-note">Scroll down to watch the numbers climb — scroll up and they rewind! Plus drag the Vibe Meter below.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card tilt-left reveal-stat">
+          <div class="stat-emoji">☕</div>
+          <div class="stat-num" data-target="186">0</div>
+          <div class="stat-label">Cups of Chai &amp; Coffee</div>
+        </div>
+        <div class="stat-card tilt-right reveal-stat">
+          <div class="stat-emoji">📸</div>
+          <div class="stat-num" data-target="842">0</div>
+          <div class="stat-label">Candid Photos Clicked</div>
+        </div>
+        <div class="stat-card tilt-left-sm reveal-stat">
+          <div class="stat-emoji">🚗</div>
+          <div class="stat-num" data-target="14">0</div>
+          <div class="stat-label">Spontaneous Drives</div>
+        </div>
+        <div class="stat-card tilt-right-sm reveal-stat">
+          <div class="stat-emoji">🤣</div>
+          <div class="stat-num" data-target="28">0</div>
+          <div class="stat-label">Meme Stickers Collected</div>
+        </div>
+      </div>
+
+      <!-- Interactive Vibe Meter -->
+      <div class="vibe-meter-card reveal-fade">
+        <div class="washi-tape tape-mint tape-center"></div>
+        <div class="vibe-header">
+          <h3>2026 Vibe Meter</h3>
+          <span class="vibe-badge" id="vibe-badge">✨ Balanced Chaos</span>
+        </div>
+        <input type="range" min="0" max="100" value="62" id="vibe-slider" class="vibe-slider" aria-label="2026 vibe meter" />
+        <div class="vibe-scale">
+          <span>😌 Cozy &amp; Quiet</span>
+          <span>🎉 Full Chaos</span>
+        </div>
+        <p class="vibe-caption" id="vibe-caption">Perfect mix of calm iced-coffee mornings and unhinged midnight meme chats.</p>
+      </div>
+    </section>
+
+    <!-- SECTION 08: 2027 BUCKET LIST & SEALED TIME CAPSULE -->
+    <section class="capsule-section" id="time-capsule">
+      <div class="chapter-header wall-header reveal-fade">
+        <span class="chapter-badge tape-mint">07 • 2027 TIME CAPSULE</span>
+        <h2 class="chapter-title">
+          Bucket List &amp; <span class="highlighter hl-blue">Secret Letter</span>
+        </h2>
+        <p class="chapter-note">Add your own goals for 2027, check them off, or break the red wax seal to open your letter!</p>
+      </div>
+
+      <div class="capsule-grid">
+        <!-- Interactive Bucket List -->
+        <div class="bucket-card tilt-left reveal-pop" data-dir="left">
+          <div class="pin-tack"></div>
+          <h3>2027 Bucket List</h3>
+          <ul class="bucket-list" id="bucket-list">
+            <li><label><input type="checkbox" checked /><span>Watch at least 5 sunsets from a rooftop</span></label><button type="button" class="del-item" title="Remove">×</button></li>
+            <li><label><input type="checkbox" /><span>Take one crazy road trip with zero plan</span></label><button type="button" class="del-item" title="Remove">×</button></li>
+            <li><label><input type="checkbox" /><span>Fill a whole real scrapbook with prints</span></label><button type="button" class="del-item" title="Remove">×</button></li>
+            <li><label><input type="checkbox" /><span>Collect even more unhinged stickers</span></label><button type="button" class="del-item" title="Remove">×</button></li>
+          </ul>
+          <form class="bucket-form" id="bucket-form">
+            <input type="text" id="bucket-input" placeholder="Write a new 2027 wish..." maxlength="70" />
+            <button type="submit" class="sketch-btn primary small-btn">＋ Add</button>
+          </form>
+        </div>
+
+        <!-- Sealed Envelope -->
+        <div class="envelope-wrap tilt-right reveal-pop" data-dir="right">
+          <div class="envelope" id="secret-envelope">
+            <div class="env-flap"></div>
+            <div class="env-letter">
+              <span class="letter-stamp">OPENED • DEC 2026</span>
+              <h4>Dear Future Me (2027),</h4>
+              <p contenteditable="true" spellcheck="false">
+                Hope you still laugh at dumb stickers, drink good chai, click blurry film photos, and never lose the curiosity you had in 2026. You can edit this letter right here! ✨
+              </p>
+              <button type="button" class="seal-again-btn" id="reseal-btn">Seal it back ↺</button>
+            </div>
+            <div class="env-front">
+              <div class="env-address">
+                <span>TO: FUTURE ME</span>
+                <small>DO NOT OPEN UNTIL 2027</small>
+              </div>
+              <button type="button" class="wax-seal" id="open-seal-btn" title="Break seal to open">
+                <span>2026<br/>★</span>
+              </button>
+            </div>
+          </div>
+          <p class="env-hint">Click the red wax seal to open / close the letter!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 09: COLLECTIBLE 28-STICKER ALBUM -->
+    <section class="sticker-album-section" id="sticker-board">
+      <div class="chapter-header wall-header reveal-fade">
+        <span class="chapter-badge tape-pink">08 • STICKER ALBUM</span>
+        <h2 class="chapter-title">
+          All <span class="highlighter hl-yellow">28 Meme Stickers</span>
+        </h2>
+        <p class="chapter-note">Your entire WhatsApp sticker collection in one notebook page — click any sticker to stamp a copy onto the screen!</p>
+      </div>
+
+      <div class="album-toolbar reveal-fade">
+        <span class="album-count" id="album-count">28 / 28 Collected ★</span>
+        <button type="button" class="sketch-btn mint small-btn" id="album-party-btn">🎉 Drop 5 Random!</button>
+      </div>
+
+      <div class="sticker-album-grid" id="sticker-album-grid"></div>
+    </section>
+
+    <!-- INTERACTIVE ADD YOUR OWN MEMORY SLOT -->
+    <section class="add-memory-section reveal-fade" id="add-more">
+      <div class="add-card">
+        <div class="washi-tape tape-mint tape-center"></div>
+        <h2 class="add-title">Add Your Own Photo</h2>
+        <p class="add-sub">Drop any image from your phone/PC to pin a brand new polaroid onto your 2026 notebook.</p>
+        <div class="custom-polaroids" id="custom-polaroids"></div>
+        <label class="sketch-btn primary upload-big">
+          + Pin a New Polaroid
+          <input type="file" accept="image/*" id="add-polaroid-input" multiple />
+        </label>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="notebook-footer">
+      <div class="footer-doodle">
+        <svg viewBox="0 0 220 26" aria-hidden="true">
+          <path d="M10 14 Q60 4 110 14 T210 14" fill="none" stroke="#2f3542" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="footer-title">See you in 2027 ✦</p>
+      <p class="footer-meta">Interactive paper-sketch scrapbook • Reversible GSAP ScrollTrigger + Photo Wall</p>
+    </footer>
+  </main>
+
+  <!-- Polaroid Lightbox Modal (Zoom + Film Filters) -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Memory photo viewer">
+    <div class="lightbox-backdrop" id="lightbox-close"></div>
+    <div class="lightbox-card">
+      <button type="button" class="lb-close-btn" id="lb-x" aria-label="Close">✕</button>
+      <div class="washi-tape tape-yellow tape-center"></div>
+      <div class="lb-img-wrap">
+        <img src="" alt="Expanded memory" id="lb-img" />
+      </div>
+      <div class="lb-info">
+        <h3 id="lb-title"></h3>
+        <span id="lb-date"></span>
+      </div>
+      <div class="lb-filters" aria-label="Photo film filter">
+        <button type="button" class="pill-btn small active" data-tone="none">Original</button>
+        <button type="button" class="pill-btn small" data-tone="warm">Warm Film</button>
+        <button type="button" class="pill-btn small" data-tone="bw">B&amp;W Sketch</button>
+        <button type="button" class="pill-btn small" data-tone="sepia">Vintage Sepia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Interactive Pencil / Sticker Toolbar -->
+  <div class="doodle-toolbar" role="toolbar" aria-label="Notebook drawing and sticker tools">
+    <button type="button" class="tool-btn" id="doodle-toggle" title="Toggle Pencil Mode">
+      ✎ <span>Doodle: OFF</span>
+    </button>
+    <div class="tool-divider"></div>
+    <button type="button" class="color-dot active" data-color="#222222" data-size="3" style="--c:#222222" title="Pencil Ink"></button>
+    <button type="button" class="color-dot" data-color="#ff6b6b" data-size="3.5" style="--c:#ff6b6b" title="Red Pen"></button>
+    <button type="button" class="color-dot" data-color="#2b8a3e" data-size="3.5" style="--c:#2b8a3e" title="Green Pen"></button>
+    <button type="button" class="color-dot highlighter-dot" data-color="rgba(255, 224, 102, 0.48)" data-size="18" style="--c:#ffe066" title="Yellow Highlighter"></button>
+    <div class="tool-divider"></div>
+    <button type="button" class="tool-btn small" id="stamp-sticker-btn" title="Drop a random meme sticker on screen">⭐ Sticker</button>
+    <button type="button" class="tool-btn small" id="rescatter-btn" title="Re-randomize all stickers on page">🎲 Scatter</button>
+    <button type="button" class="tool-btn small" id="doodle-clear" title="Clear drawings &amp; spawned stickers">↺ Clear</button>
+    <button type="button" class="tool-btn small" id="scroll-top-btn" title="Back to top">↑ Top</button>
+  </div>
+
+  <!-- GSAP + ScrollTrigger + Lenis Smooth Scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
