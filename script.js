@@ -503,6 +503,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".polaroid-front, .shourya-grid .polaroid, .wall-card").forEach(bindPolaroidUpload);
 
+  // Auto-pause any other playing video + auto-pause when scrolled out of view
+  const videoObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const vid = entry.target;
+            if (!entry.isIntersecting && !vid.paused) {
+              vid.pause();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      )
+    : null;
+
+  function attachVideoBehavior(video) {
+    if (!video || video.dataset.behaviorBound) return;
+    video.dataset.behaviorBound = "1";
+    video.addEventListener("play", () => {
+      document.querySelectorAll(".memory-video").forEach((other) => {
+        if (other !== video && !other.paused) {
+          other.pause();
+        }
+      });
+    });
+    videoObserver?.observe(video);
+  }
+
+  document.querySelectorAll(".memory-video").forEach(attachVideoBehavior);
+
   // Video Upload / Drag-and-Drop Boxes
   function bindVideoBox(card) {
     const input = card.querySelector(".video-input");
@@ -510,6 +540,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const placeholder = card.querySelector(".video-placeholder");
     const zone = card.querySelector(".drop-video-zone");
     if (!video || !zone) return;
+
+    attachVideoBehavior(video);
 
     const loadVideo = (file) => {
       if (!file || !file.type.startsWith("video/")) return;
